@@ -48,12 +48,13 @@ function match(){misses={};reset();if(!ready())return;history.replaceState(null,
 // 대기 자리를 앞에서부터 확인해요. 빈 자리면 기다리고, 누가 있으면 접속해요.
 function retryMatch(slot=0){if(peer)peer.destroy();later(()=>claim(slot%SLOTS),300+Math.random()*900)}
 function claim(slot){if(peer)peer.destroy();const s=session,p=peer=new Peer(LOBBY+'-'+slot);let taken=false;const live=()=>s===session&&peer===p;
-p.on('open',()=>{if(slot>0)later(()=>{if(live()&&!taken)retryMatch(0)},5000+Math.random()*3000)});
+p.on('disconnected',()=>later(()=>{if(live()&&!taken&&!p.destroyed&&p.disconnected)retryMatch(0)},1000));
+p.on('open',()=>{if(live())status('대기 자리 '+(slot+1)+'번에서 기다리는 중');if(slot>0)later(()=>{if(live()&&!taken)retryMatch(0)},5000+Math.random()*3000)});
 p.on('connection',c=>{if(!live())return;if(taken){c.on('open',()=>c.close());return}taken=true;const next=uid();let moved=false;const move=()=>{if(moved||!live())return;moved=true;p.destroy();enter(next,true)};
 c.on('open',()=>{c.send({t:'matched',room:next})});c.on('data',d=>{if(d?.t==='ok')move()});later(()=>{if(!moved&&live()){c.close();retryMatch(0)}},8000)});
 p.on('error',e=>{if(!live())return;if(e.type==='unavailable-id')join(slot);else{status('연결을 다시 시도하고 있어요. ('+e.type+')');retryMatch(slot)}})}
 function join(slot){if(peer)peer.destroy();const s=session,p=peer=new Peer();let done=false,matched=false;const live=()=>s===session&&peer===p;const fail=next=>{if(!done&&live()){done=true;retryMatch(next)}};
-p.on('open',()=>{if(!live())return;const c=p.connect(LOBBY+'-'+slot,{reliable:true});c.on('data',d=>{if(!live()||done||matched||d?.t!=='matched'||!/^[a-f0-9]{16}$/.test(d.room))return;matched=done=true;c.send({t:'ok'});later(()=>{p.destroy();enter(d.room,false)},700)});c.on('close',()=>fail(slot+1))});
+p.on('open',()=>{if(!live())return;status('대기 자리 '+(slot+1)+'번의 상대에게 연결 중');const c=p.connect(LOBBY+'-'+slot,{reliable:true});c.on('data',d=>{if(!live()||done||matched||d?.t!=='matched'||!/^[a-f0-9]{16}$/.test(d.room))return;matched=done=true;c.send({t:'ok'});later(()=>{p.destroy();enter(d.room,false)},700)});c.on('close',()=>fail(slot+1))});
 p.on('error',e=>fail(e.type==='peer-unavailable'&&(misses[slot]=(misses[slot]||0)+1)<2?slot:slot+1));later(()=>fail(slot+1),6000)}
 // ---- 1:1 방
 function enter(id,host){timers.forEach(clearTimeout);timers=[];room=id;isHost=host;role=host?'setter':'drawer';round=1;clearRound();open();if(random){status('상대를 찾았어요! 연결하는 중...');later(()=>{if(screen==='wait')home('상대와 연결하지 못했어요. 다시 시도해 주세요.')},25000)}}
@@ -160,7 +161,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invite());st
 let endTimer;function endGame(){if(endTimer)return;$('fade').classList.add('on');endTimer=setTimeout(()=>{$('endScreen').classList.add('visible');$('endScreen').setAttribute('aria-hidden','false');$('game').setAttribute('inert','');$('endTitle').setAttribute('tabindex','-1');$('endTitle').focus();$('fade').classList.remove('on');endTimer=null},matchMedia('(prefers-reduced-motion: reduce)').matches?0:900)}
 function back(){clearTimeout(endTimer);endTimer=null;$('endScreen').classList.remove('visible');$('endScreen').setAttribute('aria-hidden','true');$('game').removeAttribute('inert');$('fade').classList.remove('on');$('end').focus()}
 $('helpOpen').onclick=()=>$('help').showModal();$('end').onclick=endGame;$('back').onclick=back;$('newRoom').onclick=()=>{back();home()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastSeen=Date.now();if(document.hidden||gone||!room||!peer)return;if(peer.destroyed||(isHost&&!random&&!conn?.open))open();else if(peer.disconnected)peer.reconnect();else if(!isHost&&!conn?.open)connect()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&random&&!room&&screen==='wait'){retryMatch(0);return}if(!document.hidden)lastSeen=Date.now();if(document.hidden||gone||!room||!peer)return;if(peer.destroyed||(isHost&&!random&&!conn?.open))open();else if(peer.disconnected)peer.reconnect();else if(!isHost&&!conn?.open)connect()});
 status('');
 const q=new URLSearchParams(location.search),id=q.get('room');
 if(location.protocol==='file:')status('웹에 올린 주소(https)에서 열어 주세요.');else if(id){if(!/^[a-f0-9]{16,32}$/.test(id))status('잘못된 방 주소입니다.');else if(ready()){room=id;waitFriend(q.get('host')==='1'&&(store('host')===id||saved('host')===id))}}
