@@ -43,7 +43,8 @@ function reset(){session++;timers.forEach(clearTimeout);timers=[];stopClock();if
 function home(msg){if(conn?.open){const c=conn;c.send({t:'bye'});const p=peer;peer=null;setTimeout(()=>p&&p.destroy(),300)}reset();history.replaceState(null,'',location.pathname);go('home');status(msg||'')}
 function ready(){if(typeof Peer!=='undefined')return true;status('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');return false}
 // ---- 랜덤 매칭: 대기 자리(LOBBY)를 먼저 잡은 사람은 기다리고, 다음 사람이 접속해요.
-function match(){reset();if(!ready())return;history.replaceState(null,'',location.pathname);random=true;go('wait');$('waitText').textContent='랜덤 상대를 찾고 있어요. 이 화면을 켜 두세요.';show('copy',false);$('link').textContent='';status('');claim(0)}
+let misses={};
+function match(){misses={};reset();if(!ready())return;history.replaceState(null,'',location.pathname);random=true;go('wait');$('waitText').textContent='랜덤 상대를 찾고 있어요. 이 화면을 켜 두세요.';show('copy',false);$('link').textContent='';status('');claim(0)}
 // 대기 자리를 앞에서부터 확인해요. 빈 자리면 기다리고, 누가 있으면 접속해요.
 function retryMatch(slot=0){if(peer)peer.destroy();later(()=>claim(slot%SLOTS),300+Math.random()*900)}
 function claim(slot){if(peer)peer.destroy();const s=session,p=peer=new Peer(LOBBY+'-'+slot);let taken=false;const live=()=>s===session&&peer===p;
@@ -53,7 +54,7 @@ c.on('open',()=>{c.send({t:'matched',room:next})});c.on('data',d=>{if(d?.t==='ok
 p.on('error',e=>{if(!live())return;if(e.type==='unavailable-id')join(slot);else{status('연결을 다시 시도하고 있어요. ('+e.type+')');retryMatch(slot)}})}
 function join(slot){if(peer)peer.destroy();const s=session,p=peer=new Peer();let done=false,matched=false;const live=()=>s===session&&peer===p;const fail=next=>{if(!done&&live()){done=true;retryMatch(next)}};
 p.on('open',()=>{if(!live())return;const c=p.connect(LOBBY+'-'+slot,{reliable:true});c.on('data',d=>{if(!live()||done||matched||d?.t!=='matched'||!/^[a-f0-9]{16}$/.test(d.room))return;matched=done=true;c.send({t:'ok'});later(()=>{p.destroy();enter(d.room,false)},700)});c.on('close',()=>fail(slot+1))});
-p.on('error',e=>fail(e.type==='peer-unavailable'?slot:slot+1));later(()=>fail(slot+1),6000)}
+p.on('error',e=>fail(e.type==='peer-unavailable'&&(misses[slot]=(misses[slot]||0)+1)<2?slot:slot+1));later(()=>fail(slot+1),6000)}
 // ---- 1:1 방
 function enter(id,host){timers.forEach(clearTimeout);timers=[];room=id;isHost=host;role=host?'setter':'drawer';round=1;clearRound();open();if(random){status('상대를 찾았어요! 연결하는 중...');later(()=>{if(screen==='wait')home('상대와 연결하지 못했어요. 다시 시도해 주세요.')},25000)}}
 const invite=()=>location.origin+location.pathname+'?room='+room;
