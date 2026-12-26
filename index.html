@@ -33,6 +33,7 @@ const LOBBY='altdraw-baedal0-lobby-v3',SLOTS=5,uid=()=>Array.from(crypto.getRand
 const store=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{}return null};
 const myId=store('pid')||uid();store('pid',myId);
 let lastSeen=0,fulls=0,seq=0;
+const saved=k=>{try{return localStorage.getItem(k)}catch{return null}};
 let session=0,peer=null,conn=null,isHost=false,room='',random=false,screen='home',timers=[];
 let role='setter',round=1,outbox=[],photo='',alt='',drawing='',scored=false,asked=null,offered=null,gone=false;
 let canDraw=false,clock=null,deadline=0,remaining=300,down=false,lastActivity=0;
@@ -152,15 +153,15 @@ function syncEnd(){const playing=['upload','waitPrompt','draw','waitDraw'].inclu
 document.documentElement.classList.toggle('lock',screen==='draw'&&navigator.maxTouchPoints>0)}
 const watch=new MutationObserver(syncEnd);document.querySelectorAll('.screen,#next').forEach(e=>watch.observe(e,{attributes:true,attributeFilter:['class']}));
 $('random').onclick=$('newRandom').onclick=()=>{if(conn?.open){conn.send({t:'bye'});const p=peer;peer=null;setTimeout(()=>p&&p.destroy(),300)}match()};
-$('make').onclick=()=>{reset();if(!ready())return;room=uid();store('host',room);history.replaceState(null,'',location.pathname+'?room='+room+'&host=1');waitFriend(true)};
+$('make').onclick=()=>{reset();if(!ready())return;room=uid();try{localStorage.setItem('host',room)}catch{}store('host',room);history.replaceState(null,'',location.pathname+'?room='+room+'&host=1');waitFriend(true)};
 function waitFriend(host){go('wait');$('waitText').textContent=host?'초대 링크를 복사해 친구에게 보내세요.':'친구의 방에 들어가는 중이에요.';show('copy',host);$('link').textContent=host?invite():'';enter(room,host)}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invite());status('초대 링크를 복사했어요!')}catch{prompt('초대 링크',invite())}};
 let endTimer;function endGame(){if(endTimer)return;$('fade').classList.add('on');endTimer=setTimeout(()=>{$('endScreen').classList.add('visible');$('endScreen').setAttribute('aria-hidden','false');$('game').setAttribute('inert','');$('endTitle').setAttribute('tabindex','-1');$('endTitle').focus();$('fade').classList.remove('on');endTimer=null},matchMedia('(prefers-reduced-motion: reduce)').matches?0:900)}
 function back(){clearTimeout(endTimer);endTimer=null;$('endScreen').classList.remove('visible');$('endScreen').setAttribute('aria-hidden','true');$('game').removeAttribute('inert');$('fade').classList.remove('on');$('end').focus()}
 $('helpOpen').onclick=()=>$('help').showModal();$('end').onclick=endGame;$('back').onclick=back;$('newRoom').onclick=()=>{back();home()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastSeen=Date.now();if(document.hidden||gone||!room||!peer)return;if(peer.destroyed)open();else if(peer.disconnected)peer.reconnect();else if(!isHost&&!conn?.open)connect()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastSeen=Date.now();if(document.hidden||gone||!room||!peer)return;if(peer.destroyed||(isHost&&!random&&!conn?.open))open();else if(peer.disconnected)peer.reconnect();else if(!isHost&&!conn?.open)connect()});
 status('');
 const q=new URLSearchParams(location.search),id=q.get('room');
-if(location.protocol==='file:')status('웹에 올린 주소(https)에서 열어 주세요.');else if(id){if(!/^[a-f0-9]{16,32}$/.test(id))status('잘못된 방 주소입니다.');else if(ready()){room=id;waitFriend(q.get('host')==='1'&&store('host')===id)}}
+if(location.protocol==='file:')status('웹에 올린 주소(https)에서 열어 주세요.');else if(id){if(!/^[a-f0-9]{16,32}$/.test(id))status('잘못된 방 주소입니다.');else if(ready()){room=id;waitFriend(q.get('host')==='1'&&(store('host')===id||saved('host')===id))}}
 })();
 </script></body></html>
