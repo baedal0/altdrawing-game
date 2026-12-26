@@ -21,22 +21,24 @@ html.lock #status{position:fixed;top:6px;right:10px;z-index:6;margin:0;font-size
 <dialog id="help" aria-labelledby="helpTitle" style="width:min(92vw,560px);max-height:85vh;border:0;border-radius:20px;padding:22px;color:#25253a"><h2 id="helpTitle">📖 게임 방법</h2><p>한 사람은 사진을 <b>말로 설명</b>하고, 다른 사람은 설명만 읽고 <b>그림</b>을 그려요.</p><ol><li><b>만나기</b> · 랜덤 매칭을 누르거나, 친구와 하기에서 초대 링크를 보내요.</li><li><b>설명하기</b> · 한 사람이 사진을 고르고 설명을 적어 보내요. 무엇이, 어디에, 어떤 색과 모양으로 있는지 적으면 좋아요.</li><li><b>그리기</b> · 다른 사람은 5분 동안 그려요. 시간이 부족하면 60초를 더할 수 있어요.</li><li><b>비교하기</b> · 원본 사진과 그림이 공개되면 설명한 사람이 점수를 줘요. 점수는 한 번만 줄 수 있어요.</li><li><b>이어 하기</b> · 역할을 바꾸거나 새 상대를 만날 수 있어요.</li><li><b>마무리</b> · 마지막에 <b>게임 종료</b>를 눌러 이 게임에 담긴 이야기를 꼭 읽어 주세요.</li></ol><p><small>얼굴, 이름, 학교처럼 나를 알 수 있는 사진은 올리지 마세요.</small></p><form method="dialog"><button>닫기</button></form></dialog>
 <section id="s-home" class="card screen"><h2 tabindex="-1">게임 시작</h2><p>한 사람은 사진을 설명하고, 다른 사람은 설명만 보고 그려요.</p><button id="random">🎲 랜덤 매칭</button><button id="make" class="secondary">✨ 친구와 하기</button><p><small>랜덤 매칭은 모르는 사람과 연결돼요. 얼굴, 이름, 학교처럼 나를 알 수 있는 사진은 올리지 마세요.</small></p></section>
 <section id="s-wait" class="card screen hide"><h2 tabindex="-1">상대를 기다리는 중</h2><p id="waitText"></p><button id="copy">🔗 초대 링크 복사</button><p id="link"></p></section>
-<section id="s-upload" class="card screen hide"><h2 tabindex="-1">🖼️ 사진을 올리고 설명해 주세요</h2><p>상대에게는 설명만 먼저 보여요.</p><input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-label="정답 사진"><img id="preview" class="hide" alt="선택한 사진 미리보기" style="display:block;margin:12px auto"><textarea id="alt" maxlength="1200" aria-label="대체 텍스트" placeholder="사진을 설명해 주세요"></textarea><button id="send">설명 보내기</button></section>
-<section id="s-waitPrompt" class="card screen hide"><h2 tabindex="-1">⏳ 상대가 사진을 고르고 있어요</h2><p>설명이 도착하면 그림 화면으로 바뀌어요.</p></section>
-<section id="s-draw" class="card screen hide"><h2 tabindex="-1">🖌️ 설명을 보고 그려 주세요</h2><p id="description"></p><div class="timerPanel"><strong>⏱️ 남은 시간: <span id="timeLeft" role="timer">05:00</span></strong><button type="button" id="extend" class="secondary">+60초 추가</button></div><div class="palette" role="group" aria-label="그림 색상 선택"><strong>🎨 색상 선택</strong><div id="swatches"><button type="button" class="swatch selected" data-color="#29203a" aria-label="검정" aria-pressed="true" style="--sw:#29203a"></button><button type="button" class="swatch" data-color="#dc2626" aria-label="빨강" aria-pressed="false" style="--sw:#dc2626"></button><button type="button" class="swatch" data-color="#ea580c" aria-label="주황" aria-pressed="false" style="--sw:#ea580c"></button><button type="button" class="swatch" data-color="#eab308" aria-label="노랑" aria-pressed="false" style="--sw:#eab308"></button><button type="button" class="swatch" data-color="#16a34a" aria-label="초록" aria-pressed="false" style="--sw:#16a34a"></button><button type="button" class="swatch" data-color="#2563eb" aria-label="파랑" aria-pressed="false" style="--sw:#2563eb"></button><button type="button" class="swatch" data-color="#9333ea" aria-label="보라" aria-pressed="false" style="--sw:#9333ea"></button><button type="button" class="swatch" data-color="#a16207" aria-label="갈색" aria-pressed="false" style="--sw:#a16207"></button></div><label for="customColor">직접 색 고르기</label><input type="color" id="customColor" value="#29203a"></div><div id="drawZone"><canvas id="canvas" width="550" height="340" aria-label="그림 그리기 영역"></canvas></div><div><button class="secondary" id="eraser" type="button" aria-pressed="false">🧽 지우개</button><button class="secondary" id="pen" type="button" aria-pressed="true">✏️ 펜</button><button class="secondary" id="fill" type="button" aria-pressed="false">🪣 채우기</button><button class="secondary" id="undo" type="button" disabled="">↩️ 되돌리기</button><button class="secondary" id="redo" type="button" disabled="">↪️ 되돌리기 취소</button><button class="secondary" id="erase">전체 지우기</button><button id="submit">그림 제출</button></div></section>
+<section id="s-upload" class="card screen hide"><h2 tabindex="-1">🖼️ 사진을 올리고 설명해 주세요</h2><p>상대에게는 설명만 먼저 보여요.</p><div class="timerPanel"><strong>⏱️ 남은 시간: <span id="pickTime" role="timer">05:00</span></strong><button type="button" id="pickMore" class="secondary">+60초 추가 (1번)</button></div><input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-label="정답 사진"><img id="preview" class="hide" alt="선택한 사진 미리보기" style="display:block;margin:12px auto"><textarea id="alt" maxlength="1200" aria-label="대체 텍스트" placeholder="사진을 설명해 주세요"></textarea><button id="send">설명 보내기</button></section>
+<section id="s-waitPrompt" class="card screen hide"><h2 tabindex="-1">⏳ 상대가 사진을 고르고 있어요</h2><p>설명이 도착하면 그림 화면으로 바뀌어요.</p><div class="timerPanel"><strong>⏱️ 남은 시간: <span id="pickWait" role="timer">05:00</span></strong></div></section>
+<section id="s-draw" class="card screen hide"><h2 tabindex="-1">🖌️ 설명을 보고 그려 주세요</h2><p id="description"></p><div class="timerPanel"><strong>⏱️ 남은 시간: <span id="timeLeft" role="timer">05:00</span></strong><button type="button" id="extend" class="secondary">+60초 추가 (1번)</button></div><div class="palette" role="group" aria-label="그림 색상 선택"><strong>🎨 색상 선택</strong><div id="swatches"><button type="button" class="swatch selected" data-color="#29203a" aria-label="검정" aria-pressed="true" style="--sw:#29203a"></button><button type="button" class="swatch" data-color="#dc2626" aria-label="빨강" aria-pressed="false" style="--sw:#dc2626"></button><button type="button" class="swatch" data-color="#ea580c" aria-label="주황" aria-pressed="false" style="--sw:#ea580c"></button><button type="button" class="swatch" data-color="#eab308" aria-label="노랑" aria-pressed="false" style="--sw:#eab308"></button><button type="button" class="swatch" data-color="#16a34a" aria-label="초록" aria-pressed="false" style="--sw:#16a34a"></button><button type="button" class="swatch" data-color="#2563eb" aria-label="파랑" aria-pressed="false" style="--sw:#2563eb"></button><button type="button" class="swatch" data-color="#9333ea" aria-label="보라" aria-pressed="false" style="--sw:#9333ea"></button><button type="button" class="swatch" data-color="#a16207" aria-label="갈색" aria-pressed="false" style="--sw:#a16207"></button></div><label for="customColor">직접 색 고르기</label><input type="color" id="customColor" value="#29203a"></div><div id="drawZone"><canvas id="canvas" width="550" height="340" aria-label="그림 그리기 영역"></canvas></div><div><button class="secondary" id="eraser" type="button" aria-pressed="false">🧽 지우개</button><button class="secondary" id="pen" type="button" aria-pressed="true">✏️ 펜</button><button class="secondary" id="fill" type="button" aria-pressed="false">🪣 채우기</button><button class="secondary" id="undo" type="button" disabled="">↩️ 되돌리기</button><button class="secondary" id="redo" type="button" disabled="">↪️ 되돌리기 취소</button><button class="secondary" id="erase">전체 지우기</button><button id="submit">그림 제출</button></div></section>
 <section id="s-waitDraw" class="card screen hide"><h2 tabindex="-1">⏳ 그림을 기다리는 중</h2><div class="activityPanel" role="status"><strong><span class="pulse" aria-hidden="true"></span><span id="activity">상대가 설명을 확인하고 있어요</span></strong><p>⏱️ 남은 시간: <span id="hostTime">05:00</span></p></div></section>
 <section id="s-result" class="card screen hide"><h2 tabindex="-1">🎉 정답 공개</h2><p id="text"></p><h3>원본 사진</h3><img id="original" alt="원본 사진"><h3>그린 그림</h3><img id="drawn" alt="설명을 보고 그린 그림"><div id="scoreHost" class="scoreBox"><h3>⭐ 점수 주기</h3><p>점수는 한 번만 줄 수 있어요.</p><select aria-label="점수" id="score"><option value="5">5점</option><option value="4">4점</option><option value="3">3점</option><option value="2">2점</option><option value="1">1점</option></select> <button id="sendScore">점수 보내기</button></div><p id="scoreText" class="scoreBox" role="status"></p><div id="next" class="hide"><h3>새 게임 시작</h3><div id="rematch"><button id="againSwap">🔄 역할 바꿔 한 판 더</button><button id="againSame" class="secondary">같은 역할로 한 판 더</button><button id="accept" class="hide">✅ 수락하기</button></div><button id="newRandom" class="secondary">🎲 새 상대 랜덤 매칭</button></div></section>
 <div><button id="end" class="secondary">게임 종료</button></div><p style="text-align:center;margin-top:28px"><a href="https://naver.me/x9VyFj1i" target="_blank" rel="noopener noreferrer" style="color:#594080;font-weight:800">📝 후기 남기기 (새 창)</a></p></main><div id="fade" aria-hidden="true"></div><section id="endScreen" aria-hidden="true" aria-labelledby="endTitle"><div id="endInner"><p style="letter-spacing:2px;color:#71518c;font-weight:800">BEYOND THE IMAGE · 게임을 마치며</p><h1 id="endTitle">같은 설명, 서로 다른 상상</h1><p>우리는 같은 문장을 읽어도 서로 다른 그림을 떠올립니다.</p><p>시각장애인도 각자의 경험과 감각을 바탕으로 세상을 이해합니다. 시각장애의 정도와 경험은 사람마다 다르며, 모든 사람이 같은 방식으로 정보를 받아들이는 것은 아닙니다.</p><p>사진에 대체 텍스트를 작성하는 것은 이미지에 담긴 정보를 더 많은 사람과 나누는 방법입니다.</p><blockquote>좋은 설명은 단순히 보이는 것을 나열하는 데서 끝나지 않습니다. 누군가가 그 이미지의 의미를 이해할 수 있도록 돕습니다.</blockquote><p class="closing">누군가에게는 작은 설명 한 줄이 세상과 연결되는 중요한 통로가 됩니다.</p><p>💭 생각해 보기: 내가 적은 설명만으로 사진의 중요한 정보를 충분히 전달할 수 있었을까요?</p><button id="back">게임 화면으로 돌아가기</button><button id="newRoom" class="secondary">🎨 처음 화면으로</button><p style="text-align:center;margin-top:28px"><a href="https://naver.me/x9VyFj1i" target="_blank" rel="noopener noreferrer" style="color:#594080;font-weight:800">📝 후기 남기기 (새 창)</a></p></div></section><script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).classList.toggle('hide',!v),status=s=>{$('status').textContent=s;show('status',!!s)};
 const LOBBY='altdraw-baedal0-lobby-v3',SLOTS=5,uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>(x%16).toString(16)).join('');
-const myId=uid();
+const store=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{}return null};
+const myId=store('pid')||uid();store('pid',myId);
+let lastSeen=0,fulls=0,seq=0;
 let session=0,peer=null,conn=null,isHost=false,room='',random=false,screen='home',timers=[];
 let role='setter',round=1,outbox=[],photo='',alt='',drawing='',scored=false,asked=null,offered=null,gone=false;
 let canDraw=false,clock=null,deadline=0,remaining=300,down=false,lastActivity=0;
 function go(name){if(screen===name)return;screen=name;document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('hide',e.id!=='s-'+name));const h=$('s-'+name).querySelector('h2');h.focus({preventScroll:true});scrollTo(0,0)}
 const later=(fn,ms)=>{const s=session,t=setTimeout(()=>{if(s===session)fn()},ms);timers.push(t);return t};
-function reset(){session++;timers.forEach(clearTimeout);timers=[];stopClock();if(peer)peer.destroy();peer=conn=null;gone=false;room='';random=false}
+function reset(){session++;timers.forEach(clearTimeout);timers=[];stopClock();if(peer)peer.destroy();peer=conn=null;gone=false;room='';random=false;fulls=0}
 function home(msg){if(conn?.open){const c=conn;c.send({t:'bye'});const p=peer;peer=null;setTimeout(()=>p&&p.destroy(),300)}reset();history.replaceState(null,'',location.pathname);go('home');status(msg||'')}
 function ready(){if(typeof Peer!=='undefined')return true;status('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');return false}
 // ---- 랜덤 매칭: 대기 자리(LOBBY)를 먼저 잡은 사람은 기다리고, 다음 사람이 접속해요.
@@ -56,25 +58,34 @@ function enter(id,host){timers.forEach(clearTimeout);timers=[];room=id;isHost=ho
 const invite=()=>location.origin+location.pathname+'?room='+room;
 function open(){if(peer&&!peer.destroyed)peer.destroy();const s=session,id='altpaint-'+room,p=peer=isHost?new Peer(id):new Peer();const live=()=>s===session&&peer===p;
 p.on('open',()=>{if(live()&&!isHost)connect()});
-if(isHost)p.on('connection',c=>{if(!live())return;if(conn&&conn.metadata?.id!==c.metadata?.id){if(conn.open){c.on('open',()=>{c.send({t:'full'});later(()=>c.close(),500)});return}}const prev=conn;attach(c);if(prev)prev.close()});
+if(isHost)p.on('connection',c=>{if(!live())return;if(conn&&conn.metadata?.id!==c.metadata?.id){if(conn.open&&Date.now()-lastSeen<8000){c.on('open',()=>{c.send({t:'full'});later(()=>c.close(),500)});return}}const prev=conn;attach(c);if(prev)prev.close()});
 p.on('disconnected',()=>later(()=>{if(live()&&!p.destroyed&&p.disconnected)p.reconnect()},1000));
 p.on('error',e=>{if(!live()||gone)return;if(e.type==='peer-unavailable'&&!isHost){status('상대를 기다리는 중...');later(connect,1500)}else if(!conn?.open){status('연결을 다시 시도하고 있어요.');later(open,3000)}})}
 function connect(){if(gone||conn?.open)return;if(!peer||peer.destroyed||peer.disconnected)return open();const c=peer.connect('altpaint-'+room,{reliable:true,metadata:{id:myId}});attach(c);later(()=>{if(conn===c&&!c.open){c.close();open()}},10000)}
 function attach(c){conn=c;const s=session;
-c.on('open',()=>{if(s!==session||conn!==c)return;status('');if(screen==='wait')render();outbox.forEach(m=>c.send(m))});
-c.on('data',d=>{if(s===session&&conn===c&&d&&typeof d==='object')receive(d)});
+c.on('open',()=>{if(s!==session||conn!==c)return;lastSeen=Date.now();status('');if(screen==='wait')render();c.send({t:'sync',n:round,role});outbox.forEach(m=>c.send(m))});
+c.on('data',d=>{if(s!==session||conn!==c||!d||typeof d!=='object')return;lastSeen=Date.now();
+if(d.t==='ping')return;if(d.t!=='full')fulls=0;
+if(d.t==='ack'){outbox.forEach(m=>{if(m.k===d.k)m.ok=true});return}
+if(d.t==='sync'){if(d.n>round){round=d.n;role=d.role==='setter'?'drawer':'setter';clearRound();status('');render()}return}
+receive(d);if(d.k&&conn===c&&c.open&&d.n<=round&&!(d.t==='again'&&d.n===round&&screen!=='result'))c.send({t:'ack',k:d.k})});
 c.on('close',()=>{if(s!==session||conn!==c||gone)return;status('상대와 연결이 끊어졌어요. 다시 연결을 기다리는 중...');if(!isHost)later(connect,2000)})}
-function send(m){outbox.push(m);if(conn?.open)conn.send(m)}
+function send(m){m.k=myId+'-'+(++seq)+'-'+uid().slice(0,6);outbox.push(m);if(conn?.open)conn.send(m)}
+// 3초마다 살아 있는지 확인하고, 상대가 못 받은 내용은 다시 보내요.
+let beat=0;setInterval(()=>{const c=conn;if(!c?.open||gone)return;beat++;
+if(Date.now()-lastSeen>30000){c.close();if(!isHost)later(connect,1000);return}
+c.send({t:'ping'});if(beat%3===0)outbox.forEach(m=>{if(!m.ok)c.send(m)})},3000);
 // ---- 게임 진행
 function clearRound(){outbox=[];photo=alt=drawing='';scored=false;asked=offered=null;canDraw=false;stopClock();$('photo').value='';showPreview();$('alt').value='';setTool('pen');history_=[];redo_=[];syncHistory();ctx.clearRect(0,0,canvas.width,canvas.height);$('hostTime').textContent='05:00';$('activity').textContent='상대가 설명을 확인하고 있어요';$('sendScore').disabled=$('score').disabled=false;$('againSwap').disabled=$('againSame').disabled=false;show('accept',false);show('rematch',true)}
 function render(){go(role==='setter'?'upload':'waitPrompt')}
 function nextRound(swap){const keep=outbox.filter(m=>m.t==='accept'&&m.n===round);round++;if(swap)role=role==='setter'?'drawer':'setter';clearRound();outbox=keep;status('');render()}
 function result(){$('text').textContent='설명: '+alt;$('original').src=photo;$('drawn').src=drawing;show('scoreHost',role==='setter');show('next',false);show('scoreText',role==='drawer');$('scoreText').textContent=role==='drawer'?'상대가 점수를 매기고 있어요.':'';go('result')}
 function receive(d){
-if(d.t==='full'){gone=true;home('방이 가득 찼어요.');return}
+if(d.t==='full'){if(++fulls<=6){status('방에 다시 들어가는 중...');conn.close();later(connect,2000);return}gone=true;home('방이 가득 찼어요.');return}
 if(d.t==='bye'){gone=true;stopClock();canDraw=false;if(screen==='result'){show('next',true);show('rematch',false);status('상대가 나갔어요.')}else home('상대가 나갔어요. 다시 시작해 주세요.');return}
 if(d.t==='accept'){if(d.n===round&&asked!==null)nextRound(asked);return}
 if(d.n!==round)return;
+if(d.t==='more'&&screen==='waitPrompt'&&pickKey&&!pickAdded){pickAdded=true;pickEnd+=60000}
 if(d.t==='prompt'&&role==='drawer'&&!alt){alt=String(d.alt);$('description').textContent=alt;go('draw');canDraw=true;startClock();activity('ready')}
 if(d.t==='activity'&&role==='setter'&&!drawing){$('activity').textContent=d.phase==='ready'?'상대가 설명을 확인하고 있어요':d.phase==='extended'?'상대가 시간을 추가했어요':'상대가 그림을 그리고 있어요';if(Number.isFinite(d.seconds))$('hostTime').textContent=format(d.seconds)}
 if(d.t==='drawing'&&role==='setter'&&!drawing&&photo){drawing=d.image;send({t:'photo',n:round,photo});result()}
@@ -82,10 +93,22 @@ if(d.t==='photo'&&role==='drawer'&&!photo&&drawing){photo=d.photo;result()}
 if(d.t==='score'&&role==='drawer'&&!scored&&Number.isInteger(d.value)&&d.value>=1&&d.value<=5){scored=true;show('scoreText',true);$('scoreText').textContent='🎉 받은 점수: '+d.value+'점 / 5점';show('next',true)}
 if(d.t==='again'&&screen==='result'){if(isHost&&asked!==null)return;asked=null;offered=!!d.swap;show('next',true);show('accept',true);status(d.swap?'상대가 역할을 바꿔 한 판 더 하자고 해요.':'상대가 같은 역할로 한 판 더 하자고 해요.')}}
 function shrink(file){return new Promise((ok,no)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(url);no()};im.src=url})}
-// 선택한 사진을 설명 입력칸 위에 보여줘요.
-function showPreview(){const img=$('preview'),f=$('photo').files[0];if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);if(f)img.src=URL.createObjectURL(f);else img.removeAttribute('src');show('preview',!!f)}
+// 사진은 고르자마자 읽어 둬요. 나중에 읽으면 앱을 오간 뒤 파일을 못 여는 휴대폰이 있어요.
+let picked=null;
+async function load(f){const buf=await f.arrayBuffer();return shrink(new Blob([buf],{type:f.type}))}
+async function showPreview(){const img=$('preview'),f=$('photo').files[0],job=picked=f?load(f):null;img.removeAttribute('src');show('preview',false);if(!job)return;
+try{const data=await job;if(job!==picked)return;img.src=data;show('preview',true)}
+catch{if(job!==picked)return;picked=null;$('photo').value='';alert('이 사진은 열 수 없어요. 사진을 화면 캡처한 뒤 캡처본을 선택해 보세요. 클라우드에만 있는 사진은 휴대폰에 먼저 저장해 주세요.')}}
 $('photo').onchange=showPreview;
-$('send').onclick=async()=>{const f=$('photo').files[0],text=$('alt').value.trim(),s=session,n=round;if(!f||!text)return alert('사진과 설명을 입력하세요.');$('send').disabled=true;try{const data=await shrink(f);if(s!==session||n!==round||screen!=='upload')return;photo=data;alt=text;send({t:'prompt',n,alt});go('waitDraw')}catch{alert('사진을 읽지 못했어요. JPG, PNG, WebP 파일을 선택하세요.')}finally{$('send').disabled=false}};
+$('send').onclick=async()=>{const job=picked,text=$('alt').value.trim(),s=session,n=round;if(!job||!text)return alert('사진과 설명을 입력하세요.');$('send').disabled=true;try{const data=await job;if(s!==session||n!==round||screen!=='upload'||job!==picked)return;photo=data;alt=text;send({t:'prompt',n,alt});go('waitDraw')}catch{}finally{$('send').disabled=false}};
+// 사진 고르기와 설명 쓰기도 5분 안에 해야 해요.
+let pickEnd=0,pickKey='',pickAdded=false;
+setInterval(()=>{if(screen!=='upload'&&screen!=='waitPrompt'){pickKey='';return}
+const key=session+':'+round+':'+screen;if(key!==pickKey){pickKey=key;pickEnd=Date.now()+300000;pickAdded=false;$('pickMore').disabled=false}
+const left=Math.max(0,Math.ceil((pickEnd-Date.now())/1000));$('pickTime').textContent=$('pickWait').textContent=format(left);
+if(left||screen!=='upload'||$('send').disabled)return;
+if(picked&&$('alt').value.trim())$('send').click();else home('5분 안에 사진과 설명을 보내지 못해 게임이 끝났어요.')},250);
+$('pickMore').onclick=()=>{if(pickAdded||screen!=='upload'||!pickKey)return;pickAdded=true;pickEnd+=60000;$('pickMore').disabled=true;send({t:'more',n:round})};
 $('sendScore').onclick=()=>{if(scored)return;scored=true;const value=Number($('score').value);$('sendScore').disabled=$('score').disabled=true;send({t:'score',n:round,value});show('scoreText',true);$('scoreText').textContent='✅ '+value+'점을 보냈어요.';show('next',true)};
 function ask(swap){if(!conn?.open)return alert('상대와 연결이 끊겨 있어요.');asked=swap;$('againSwap').disabled=$('againSame').disabled=true;send({t:'again',n:round,swap});status('상대의 수락을 기다리는 중...')}
 $('againSwap').onclick=()=>ask(true);$('againSame').onclick=()=>ask(false);
@@ -119,9 +142,9 @@ function activity(phase){lastActivity=Date.now();if(conn?.open)conn.send({t:'act
 const format=t=>{t=Math.max(0,Math.floor(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function stopClock(){clearInterval(clock);clock=null;down=false}
 function tick(){const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(left!==remaining){remaining=left;$('timeLeft').textContent=format(left);if(left%5===0&&left)activity('drawing')}if(!left)submit()}
-function startClock(){stopClock();remaining=300;deadline=Date.now()+300000;$('timeLeft').textContent='05:00';clock=setInterval(tick,250)}
+function startClock(){stopClock();$('extend').disabled=false;remaining=300;deadline=Date.now()+300000;$('timeLeft').textContent='05:00';clock=setInterval(tick,250)}
 function submit(){if(!canDraw)return;canDraw=false;stopClock();drawing=canvas.toDataURL('image/png');send({t:'drawing',n:round,image:drawing});status(conn?.open?'그림을 보냈어요. 정답을 기다리는 중...':'연결되면 그림을 보낼게요.');$('submit').disabled=true}
-$('submit').onclick=submit;$('extend').onclick=()=>{if(!canDraw)return;deadline+=60000;tick();activity('extended')};
+$('submit').onclick=submit;$('extend').onclick=()=>{if(!canDraw||$('extend').disabled)return;$('extend').disabled=true;deadline+=60000;tick();activity('extended')};
 const baseResult=result;result=function(){status('');$('submit').disabled=false;baseResult()};
 // ---- 버튼과 종료 화면
 // 사진 선택·그리기·점수 매기기(상대를 기다리는 화면 포함) 중에는 게임 종료 버튼을 숨겨요.
@@ -129,15 +152,15 @@ function syncEnd(){const playing=['upload','waitPrompt','draw','waitDraw'].inclu
 document.documentElement.classList.toggle('lock',screen==='draw'&&navigator.maxTouchPoints>0)}
 const watch=new MutationObserver(syncEnd);document.querySelectorAll('.screen,#next').forEach(e=>watch.observe(e,{attributes:true,attributeFilter:['class']}));
 $('random').onclick=$('newRandom').onclick=()=>{if(conn?.open){conn.send({t:'bye'});const p=peer;peer=null;setTimeout(()=>p&&p.destroy(),300)}match()};
-$('make').onclick=()=>{reset();if(!ready())return;room=uid();history.replaceState(null,'',location.pathname+'?room='+room+'&host=1');waitFriend(true)};
+$('make').onclick=()=>{reset();if(!ready())return;room=uid();store('host',room);history.replaceState(null,'',location.pathname+'?room='+room+'&host=1');waitFriend(true)};
 function waitFriend(host){go('wait');$('waitText').textContent=host?'초대 링크를 복사해 친구에게 보내세요.':'친구의 방에 들어가는 중이에요.';show('copy',host);$('link').textContent=host?invite():'';enter(room,host)}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(invite());status('초대 링크를 복사했어요!')}catch{prompt('초대 링크',invite())}};
 let endTimer;function endGame(){if(endTimer)return;$('fade').classList.add('on');endTimer=setTimeout(()=>{$('endScreen').classList.add('visible');$('endScreen').setAttribute('aria-hidden','false');$('game').setAttribute('inert','');$('endTitle').setAttribute('tabindex','-1');$('endTitle').focus();$('fade').classList.remove('on');endTimer=null},matchMedia('(prefers-reduced-motion: reduce)').matches?0:900)}
 function back(){clearTimeout(endTimer);endTimer=null;$('endScreen').classList.remove('visible');$('endScreen').setAttribute('aria-hidden','true');$('game').removeAttribute('inert');$('fade').classList.remove('on');$('end').focus()}
 $('helpOpen').onclick=()=>$('help').showModal();$('end').onclick=endGame;$('back').onclick=back;$('newRoom').onclick=()=>{back();home()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden||gone||!room||!peer)return;if(peer.destroyed)open();else if(peer.disconnected)peer.reconnect();else if(!isHost&&!conn?.open)connect()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastSeen=Date.now();if(document.hidden||gone||!room||!peer)return;if(peer.destroyed)open();else if(peer.disconnected)peer.reconnect();else if(!isHost&&!conn?.open)connect()});
 status('');
 const q=new URLSearchParams(location.search),id=q.get('room');
-if(location.protocol==='file:')status('웹에 올린 주소(https)에서 열어 주세요.');else if(id){if(!/^[a-f0-9]{16,32}$/.test(id))status('잘못된 방 주소입니다.');else if(ready()){room=id;waitFriend(q.get('host')==='1')}}
+if(location.protocol==='file:')status('웹에 올린 주소(https)에서 열어 주세요.');else if(id){if(!/^[a-f0-9]{16,32}$/.test(id))status('잘못된 방 주소입니다.');else if(ready()){room=id;waitFriend(q.get('host')==='1'&&store('host')===id)}}
 })();
 </script></body></html>
